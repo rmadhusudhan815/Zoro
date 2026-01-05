@@ -1,0 +1,1839 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>Visual Text Recognization and Speech System</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    
+    html {
+      -webkit-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
+      touch-action: manipulation;
+    }
+    
+    html, body {
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    /* Smooth scrolling for mobile */
+    * {
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Animated background pattern */
+    .animated-bg {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .animated-bg::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(255,255,255,.03) 35px, rgba(255,255,255,.03) 70px),
+        repeating-linear-gradient(-45deg, transparent, transparent 35px, rgba(255,255,255,.03) 35px, rgba(255,255,255,.03) 70px);
+      opacity: 0.5;
+      animation: slideBackground 20s linear infinite;
+    }
+    
+    @keyframes slideBackground {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(70px, 70px); }
+    }
+    
+    /* Floating language icons animation */
+    .floating-icon {
+      position: absolute;
+      opacity: 0.1;
+      animation: float 15s infinite ease-in-out;
+      font-size: 48px;
+      pointer-events: none;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-30px) rotate(5deg); }
+      50% { transform: translateY(-60px) rotate(-5deg); }
+      75% { transform: translateY(-30px) rotate(3deg); }
+    }
+    
+    .floating-icon:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+    .floating-icon:nth-child(2) { top: 20%; right: 15%; animation-delay: 2s; }
+    .floating-icon:nth-child(3) { bottom: 15%; left: 15%; animation-delay: 4s; }
+    .floating-icon:nth-child(4) { bottom: 25%; right: 10%; animation-delay: 6s; }
+    
+    /* Section card animations */
+    .section-card {
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      animation: fadeInUp 0.6s ease-out forwards;
+      opacity: 0;
+    }
+    
+    .section-card:nth-child(1) { animation-delay: 0.1s; }
+    .section-card:nth-child(2) { animation-delay: 0.2s; }
+    .section-card:nth-child(3) { animation-delay: 0.3s; }
+    .section-card:nth-child(4) { animation-delay: 0.4s; }
+    .section-card:nth-child(5) { animation-delay: 0.5s; }
+    .section-card:nth-child(6) { animation-delay: 0.6s; }
+    .section-card:nth-child(7) { animation-delay: 0.7s; }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Only apply hover effects on devices with hover capability */
+    @media (hover: hover) {
+      .section-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+      }
+      
+      .section-card:hover .icon-container {
+        transform: scale(1.1) rotate(5deg);
+      }
+      
+      .back-button:hover {
+        background-color: rgba(0,0,0,0.1);
+        transform: translateX(-5px);
+      }
+      
+      .practice-item:hover {
+        background-color: rgba(0,0,0,0.05);
+        transform: translateX(5px);
+      }
+      
+      .animate-btn:hover::before {
+        width: 300px;
+        height: 300px;
+      }
+      
+      .animate-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      }
+      
+      .category-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      }
+    }
+    
+    /* Icon animation on hover */
+    .icon-container {
+      transition: transform 0.3s ease;
+    }
+    
+    /* Button pulse animation */
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .pulse-btn {
+      animation: pulse 2s infinite;
+    }
+    
+    /* Back button animation */
+    .back-button {
+      transition: all 0.3s ease;
+    }
+    
+    /* Practice item animation */
+    .practice-item {
+      transition: all 0.3s ease;
+    }
+    
+    /* Button hover effects */
+    .animate-btn {
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    
+    .animate-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    .animate-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+    
+    /* Header title animation */
+    @keyframes slideInFromTop {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .animate-title {
+      animation: slideInFromTop 0.8s ease-out;
+    }
+    
+    /* Category button animation */
+    .category-btn {
+      transition: all 0.3s ease;
+    }
+    
+    /* Mobile-specific improvements */
+    input, textarea, select {
+      font-size: 16px !important; /* Prevents iOS zoom on focus */
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    
+    /* Improve touch targets on mobile */
+    @media (max-width: 768px) {
+      button, .section-card {
+        min-height: 44px; /* Apple's recommended touch target size */
+      }
+      
+      .section-card {
+        padding: 24px !important;
+      }
+      
+      input, textarea, select {
+        padding: 14px !important;
+      }
+    }
+    
+    /* Prevent text selection on buttons */
+    button, .section-card {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="w-full h-full overflow-auto"></div>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script>
+    const defaultConfig = {
+      background_color: "#f0f9ff",
+      card_color: "#ffffff",
+      primary_color: "#0284c7",
+      text_color: "#1e293b",
+      secondary_color: "#64748b",
+      font_family: "Inter",
+      font_size: 16,
+      app_title: "Visual Text Recognization and Speech System",
+      app_subtitle: "Master languages with powerful tools",
+      text_to_speech_title: "Text to Speech",
+      image_to_speech_title: "Image to Speech",
+      voice_typing_title: "Voice Typing",
+      translator_title: "Language Translator",
+      dictionary_title: "Dictionary"
+    };
+
+    let currentSection = 'home';
+    let synth = window.speechSynthesis;
+    let recognition;
+    let historyData = [];
+    
+    const languages = {
+      'en': { name: 'English', code: 'en-US' },
+      'hi': { name: 'Hindi', code: 'hi-IN' },
+      'te': { name: 'Telugu', code: 'te-IN' },
+      'ta': { name: 'Tamil', code: 'ta-IN' },
+      'kn': { name: 'Kannada', code: 'kn-IN' }
+    };
+
+    const dictionaryWords = [
+      { en: "hello", hi: "नमस्त���", te: "హలో", ta: "வணக்கம்", kn: "ಹಲೋ", type: "greeting" },
+      { en: "goodbye", hi: "अलविदा", te: "వీడ్కోలు", ta: "பிரியாவிடை", kn: "ವಿದಾಯ", type: "greeting" },
+      { en: "yes", hi: "हाँ", te: "అవును", ta: "ஆம்", kn: "ಹೌದು", type: "basic" },
+      { en: "no", hi: "नहीं", te: "లేదు", ta: "இல்லை", kn: "ಇಲ್ಲ", type: "basic" },
+      { en: "please", hi: "कृपया", te: "దయచేసి", ta: "தயவுசெய்து", kn: "ದಯವಿಟ್ಟು", type: "basic" },
+      { en: "thank you", hi: "धन्यवाद", te: "ధన్యవాదాలు", ta: "நன்றி", kn: "ಧನ್ಯವಾದಗಳು", type: "basic" },
+      { en: "sorry", hi: "क्षमा करें", te: "క్షమించండి", ta: "மன்னிக்கவும்", kn: "ಕ್ಷಮಿಸಿ", type: "basic" },
+      { en: "welcome", hi: "स्वागत है", te: "స్వాగతం", ta: "வரவேற்பு", kn: "ಸ್ವಾಗತ", type: "greeting" },
+      { en: "good", hi: "अच्छा", te: "మంచి", ta: "நல்ல", kn: "ಒಳ್ಳೆಯ", type: "adjective" },
+      { en: "bad", hi: "बुरा", te: "చెడ్డ", ta: "மோசமான", kn: "ಕೆಟ್ಟ", type: "adjective" },
+      { en: "big", hi: "बड़ा", te: "పెద్ద", ta: "பெரிய", kn: "ದೊಡ್ಡ", type: "adjective" },
+      { en: "small", hi: "छोटा", te: "చిన్న", ta: "சிறிய", kn: "ಚಿಕ್ಕ", type: "adjective" },
+      { en: "hot", hi: "��र्म", te: "వేడి", ta: "வெப்பமான", kn: "ಬಿಸಿ", type: "adjective" },
+      { en: "cold", hi: "ठंडा", te: "చల్లని", ta: "குளிர்", kn: "ತಂಪಾದ", type: "adjective" },
+      { en: "happy", hi: "खुश", te: "సంతోషంగా", ta: "மகிழ்ச்சி", kn: "ಸಂತೋಷ", type: "emotion" },
+      { en: "sad", hi: "दुखी", te: "విచారం", ta: "சோகம்", kn: "ದುಃಖ", type: "emotion" },
+      { en: "love", hi: "प्यार", te: "ప్రేమ", ta: "காதல்", kn: "ಪ್ರೀತಿ", type: "emotion" },
+      { en: "hate", hi: "घृणा", te: "ద్వేషం", ta: "வெறுப்பு", kn: "ದ್ವೇಷ", type: "emotion" },
+      { en: "water", hi: "पानी", te: "నీళ్ళు", ta: "தண்ணீர்", kn: "ನೀರು", type: "noun" },
+      { en: "food", hi: "खाना", te: "ఆహారం", ta: "உணவு", kn: "ಆಹಾರ", type: "noun" },
+      { en: "house", hi: "घर", te: "ఇల్లు", ta: "வீடு", kn: "ಮನೆ", type: "noun" },
+      { en: "family", hi: "परिवार", te: "కుటుంబం", ta: "குடும்பம்", kn: "ಕುಟುಂಬ", type: "noun" },
+      { en: "friend", hi: "दोस्त", te: "స్నేహితుడు", ta: "நண்பர்", kn: "ಸ್ನೇಹಿತ", type: "noun" },
+      { en: "mother", hi: "माँ", te: "అమ్మ", ta: "அம்மா", kn: "ಅಮ್ಮ", type: "family" },
+      { en: "father", hi: "पिता", te: "నాన్న", ta: "அப்பா", kn: "ಅಪ್ಪ", type: "family" },
+      { en: "brother", hi: "भाई", te: "సోదరుడు", ta: "சகோதரன்", kn: "ಸಹೋದರ", type: "family" },
+      { en: "sister", hi: "बहन", te: "సోదరి", ta: "சகோதரி", kn: "ಸಹೋದರಿ", type: "family" },
+      { en: "child", hi: "बच्चा", te: "పిల్ల", ta: "குழந்தை", kn: "ಮಗು", type: "family" },
+      { en: "one", hi: "एक", te: "ఒకటి", ta: "ஒன்று", kn: "ಒಂದು", type: "number" },
+      { en: "two", hi: "दो", te: "రెండు", ta: "இரண்டு", kn: "ಎರಡು", type: "number" },
+      { en: "three", hi: "तीन", te: "మూడు", ta: "மூன்று", kn: "ಮೂರು", type: "number" },
+      { en: "four", hi: "चार", te: "నాలుగు", ta: "நான்கு", kn: "ನಾಲ್ಕು", type: "number" },
+      { en: "five", hi: "पांच", te: "ఐదు", ta: "ஐந்து", kn: "ಐ���ು", type: "number" },
+      { en: "six", hi: "छह", te: "ఆరు", ta: "ஆறு", kn: "ಆರು", type: "number" },
+      { en: "seven", hi: "सात", te: "ఏడు", ta: "ஏழு", kn: "ಏಳು", type: "number" },
+      { en: "eight", hi: "आठ", te: "ఎనిమిది", ta: "எட்டு", kn: "ಎಂಟು", type: "number" },
+      { en: "nine", hi: "नौ", te: "తొమ్మిది", ta: "ஒன்பது", kn: "ಒಂಬತ್ತು", type: "number" },
+      { en: "ten", hi: "दस", te: "పది", ta: "பத்து", kn: "ಹತ್ತು", type: "number" },
+      { en: "monday", hi: "सोमवार", te: "సోమవారం", ta: "திங்கள்", kn: "ಸೋಮವಾರ", type: "day" },
+      { en: "tuesday", hi: "मंगलवार", te: "మంగళవారం", ta: "செவ்வாய்", kn: "ಮಂಗಳವಾರ", type: "day" },
+      { en: "wednesday", hi: "ब���धवार", te: "బుధవారం", ta: "புதன்", kn: "ಬುಧವಾರ", type: "day" },
+      { en: "thursday", hi: "गुरुवार", te: "గురువారం", ta: "��ியாழன்", kn: "��ುರುವಾರ", type: "day" },
+      { en: "friday", hi: "शुक्रवार", te: "శుక్రవారం", ta: "வெள்ளி", kn: "ಶುಕ್ರವಾರ", type: "day" },
+      { en: "saturday", hi: "शनिवार", te: "శనివారం", ta: "சனி", kn: "ಶನಿವಾರ", type: "day" },
+      { en: "sunday", hi: "रविवार", te: "ఆదివారం", ta: "ஞாயிறு", kn: "ಭಾನುವಾರ", type: "day" },
+      { en: "morning", hi: "सुबह", te: "ఉదయం", ta: "காலை", kn: "ಬೆಳಗ್ಗೆ", type: "time" },
+      { en: "afternoon", hi: "दोपहर", te: "మధ్యాహ్నం", ta: "மதியம்", kn: "ಮಧ್ಯಾಹ್ನ", type: "time" },
+      { en: "evening", hi: "शाम", te: "సాయంత్రం", ta: "மாலை", kn: "ಸಂಜೆ", type: "time" },
+      { en: "night", hi: "रात", te: "రాత్రి", ta: "இரவு", kn: "ರಾತ್ರಿ", type: "time" },
+      { en: "today", hi: "आज", te: "ఈరోజు", ta: "இன்று", kn: "ಇಂದು", type: "time" },
+      { en: "tomorrow", hi: "कल", te: "రేపు", ta: "நாளை", kn: "ನಾಳೆ", type: "time" },
+      { en: "yesterday", hi: "कल", te: "నిన్న", ta: "நேற்று", kn: "ನಿನ್ನೆ", type: "time" },
+      { en: "red", hi: "लाल", te: "ఎరుపు", ta: "சிவப்பு", kn: "ಕೆಂಪು", type: "color" },
+      { en: "blue", hi: "नीला", te: "నీలం", ta: "நீலம்", kn: "ನೀಲಿ", type: "color" },
+      { en: "green", hi: "हरा", te: "ఆకుపచ్చ", ta: "பச்சை", kn: "ಹಸಿರು", type: "color" },
+      { en: "yellow", hi: "पीला", te: "పసుపు", ta: "மஞ்சள்", kn: "ಹಳದಿ", type: "color" },
+      { en: "white", hi: "सफेद", te: "తెలుపు", ta: "வெள்ளை", kn: "ಬಿಳಿ", type: "color" },
+      { en: "black", hi: "काला", te: "నలుపు", ta: "கருப்பு", kn: "ಕಪ್ಪು", type: "color" },
+      { en: "book", hi: "किताब", te: "పుస్తకం", ta: "புத்தகம்", kn: "ಪುಸ್ತಕ", type: "object" },
+      { en: "pen", hi: "कलम", te: "పెన్ను", ta: "பேனா", kn: "ಪೆನ್ನು", type: "object" },
+      { en: "table", hi: "मेज", te: "టేబుల్", ta: "மேஜை", kn: "ಮೇಜು", type: "object" },
+      { en: "chair", hi: "कुर्सी", te: "కుర్చీ", ta: "நாற்காலி", kn: "ಕುರ್ಚಿ", type: "object" },
+      { en: "door", hi: "दरवाजा", te: "తలుపు", ta: "கதவு", kn: "ಬಾಗಿಲು", type: "object" },
+      { en: "window", hi: "खिड़की", te: "కిటికీ", ta: "ஜன்னல்", kn: "ಕಿಟಕಿ", type: "object" },
+      { en: "car", hi: "कार", te: "కారు", ta: "கார்", kn: "���ಾರು", type: "transport" },
+      { en: "bus", hi: "बस", te: "బస్సు", ta: "பேருந்து", kn: "ಬಸ್", type: "transport" },
+      { en: "train", hi: "रेलगाड़ी", te: "రైలు", ta: "ரயில்", kn: "ರೈಲು", type: "transport" },
+      { en: "school", hi: "स्कूल", te: "పాఠశాల", ta: "பள்ளி", kn: "ಶಾಲೆ", type: "place" },
+      { en: "hospital", hi: "अस्पताल", te: "ఆసుపత్రి", ta: "மருத்துவமனை", kn: "ಆಸ್ಪತ್ರೆ", type: "place" },
+      { en: "market", hi: "बाजार", te: "మార్కెట్", ta: "சந்தை", kn: "ಮಾರುಕಟ್ಟೆ", type: "place" },
+      { en: "temple", hi: "मंदिर", te: "ఆలయం", ta: "கோயில்", kn: "ದೇವಸ್���ಾನ", type: "place" },
+      { en: "eat", hi: "खाना", te: "తినండి", ta: "சாப்பிடு", kn: "ತಿನ್ನು", type: "verb" },
+      { en: "drink", hi: "पीना", te: "తాగండి", ta: "��ுடி", kn: "ಕುಡಿ", type: "verb" },
+      { en: "sleep", hi: "सोना", te: "నిద్రించండి", ta: "தூங்கு", kn: "ಮಲಗು", type: "verb" },
+      { en: "walk", hi: "चलना", te: "నడవండి", ta: "நட", kn: "ನಡೆ", type: "verb" },
+      { en: "run", hi: "दौड़ना", te: "పరుగెత్తండి", ta: "ஓடு", kn: "ಓಡು", type: "verb" },
+      { en: "write", hi: "लिखना", te: "రాయండి", ta: "எழுது", kn: "ಬರೆ", type: "verb" },
+      { en: "read", hi: "पढ़ना", te: "చదవండి", ta: "படி", kn: "ಓದು", type: "verb" },
+      { en: "speak", hi: "बोलना", te: "మాట్లాడండి", ta: "பேசு", kn: "ಮಾತನಾಡು", type: "verb" },
+      { en: "listen", hi: "सु��ना", te: "వినండి", ta: "கேள்", kn: "���ೇಳು", type: "verb" },
+      { en: "see", hi: "देखना", te: "చూడండి", ta: "பார்", kn: "ನೋಡು", type: "verb" },
+      { en: "come", hi: "आना", te: "రండి", ta: "வா", kn: "ಬಾ", type: "verb" },
+      { en: "go", hi: "जाना", te: "వెళ్ళండి", ta: "போ", kn: "ಹೋಗು", type: "verb" },
+      { en: "give", hi: "देना", te: "ఇవ్వండి", ta: "கொடு", kn: "ಕೊಡು", type: "verb" },
+      { en: "take", hi: "लेना", te: "తీసుకోండి", ta: "எடு", kn: "ತೆಗೆ", type: "verb" },
+      { en: "buy", hi: "खरीदना", te: "కొనండి", ta: "வாங்கு", kn: "ಖರೀದಿಸು", type: "verb" },
+      { en: "sell", hi: "बेचना", te: "అమ్మండి", ta: "விற்", kn: "ಮಾರು", type: "verb" },
+      { en: "help", hi: "मदद करना", te: "సహాయం చేయండి", ta: "உதவி", kn: "ಸಹಾಯ", type: "verb" },
+      { en: "work", hi: "काम करना", te: "పని చేయండి", ta: "வேலை", kn: "ಕೆಲಸ", type: "verb" },
+      { en: "study", hi: "अध्ययन करना", te: "చదువుకోండి", ta: "படி", kn: "ಅಧ್ಯಯನ", type: "verb" },
+      { en: "play", hi: "खेलना", te: "ఆడండి", ta: "விளையாடு", kn: "ಆಡು", type: "verb" },
+      { en: "beautiful", hi: "सुंदर", te: "అందమైన", ta: "அழகான", kn: "ಸುಂದರ", type: "adjective" },
+      { en: "ugly", hi: "बदसूरत", te: "అగ్లీ", ta: "அசிங்கமான", kn: "ವಿಕೃತ", type: "adjective" },
+      { en: "new", hi: "नया", te: "కొత్త", ta: "புதிய", kn: "ಹೊಸ", type: "adjective" },
+      { en: "old", hi: "पुराना", te: "పాత", ta: "பழைய", kn: "ಹಳೆಯ", type: "adjective" },
+      { en: "young", hi: "युवा", te: "యువ", ta: "இளம்", kn: "ಯುವ", type: "adjective" },
+      { en: "tall", hi: "लंबा", te: "ఎత్తు", ta: "உயரமான", kn: "ಎತ್ತರ", type: "adjective" },
+      { en: "short", hi: "छो��ा", te: "పొట్టి", ta: "குட்டையான", kn: "ಕಿರು", type: "adjective" },
+      { en: "fast", hi: "तेज", te: "వేగంగా", ta: "விரைவான", kn: "ವೇಗ", type: "adjective" },
+      { en: "slow", hi: "धीमा", te: "నెమ్మదిగా", ta: "மெதுவான", kn: "ನಿಧಾನ", type: "adjective" },
+      { en: "strong", hi: "मजबूत", te: "బలమైన", ta: "வலிமையான", kn: "ಬಲ", type: "adjective" },
+      { en: "weak", hi: "कमजोर", te: "బలహీనమైన", ta: "பலவீனமான", kn: "ದುರ್ಬಲ", type: "adjective" },
+      { en: "clean", hi: "साफ", te: "శుభ్రమైన", ta: "சுத்தமான", kn: "ಶುದ್ಧ", type: "adjective" },
+      { en: "dirty", hi: "गंदा", te: "మురికిగా", ta: "அழுக்கான", kn: "ಕೊ��ಕು", type: "adjective" },
+      { en: "rich", hi: "अमी��", te: "ధనవంతుడు", ta: "பணக்காரர்", kn: "ಶ್ರೀಮಂತ", type: "adjective" },
+      { en: "poor", hi: "गरीब", te: "పేద", ta: "ஏழை", kn: "ಬಡ", type: "adjective" },
+      { en: "easy", hi: "आ��ान", te: "సులభం", ta: "எளி��ான", kn: "ಸುಲಭ", type: "adjective" },
+      { en: "difficult", hi: "कठिन", te: "కష్టం", ta: "கடினமான", kn: "ಕಷ್ಟ", type: "adjective" },
+      { en: "right", hi: "सही", te: "సరైన", ta: "சரியான", kn: "ಸರಿ", type: "direction" },
+      { en: "left", hi: "बाएं", te: "ఎడమ", ta: "இடது", kn: "ಎಡ", type: "direction" },
+      { en: "up", hi: "ऊपर", te: "పైకి", ta: "மேலே", kn: "ಮೇಲೆ", type: "direction" },
+      { en: "down", hi: "नीचे", te: "క్రిందికి", ta: "கீழே", kn: "ಕೆಳಗೆ", type: "direction" },
+      { en: "near", hi: "पास", te: "దగ్గర", ta: "அருகில்", kn: "ಹತ್ತಿರ", type: "direction" },
+      { en: "far", hi: "दूर", te: "దూరం", ta: "��ூரம்", kn: "ದೂರ", type: "direction" }
+    ];
+
+    const practiceContent = [
+      { en: "Hello, how are you?", hi: "नमस्ते, आप कैसे हैं?", te: "హలో, మీరు ఎలా ఉన్నారు?", ta: "வணக்கம், நீங்கள் எப்படி இருக்கிறீர்கள்?", kn: "ಹಲೋ, ನೀವು ಹೇಗಿದ್ದೀರಿ?" },
+      { en: "Good morning!", hi: "सुप्रभात!", te: "శుభోదయం!", ta: "காலை வணக்கம்!", kn: "ಶುಭೋದಯ!" },
+      { en: "Thank you very much", hi: "बहुत बहुत धन्यवाद", te: "చాలా ధన్యవాదాలు", ta: "மிக்க நன்றி", kn: "ತುಂಬಾ ಧನ್ಯವಾದಗಳು" },
+      { en: "What is your name?", hi: "आपका नाम क्या है?", te: "మీ పేరు ఏమిటి?", ta: "உங்கள் பெயர��� என்ன?", kn: "ನಿಮ್ಮ ಹೆಸರು ಏನು?" },
+      { en: "I am learning a new language", hi: "मैं एक नई भाषा सीख रहा हूं", te: "నేను కొత్త భాష నేర్చుకుంటున్నాను", ta: "நான் ஒரு புதிய மொழியைக் கற்றுக்கொண்டிருக்கிறேன்", kn: "ನಾನು ಹೊಸ ಭಾಷೆಯನ್ನು ಕಲಿಯುತ್ತಿದ್ದೇನೆ" },
+      { en: "Where is the nearest hospital?", hi: "निकटतम अस्पताल कहाँ है?", te: "దగ్గరి ఆసుపత్రి ఎక్కడ ఉంది?", ta: "அருகிலுள்ள மருத்துவமனை எங்கே?", kn: "ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆ ಎಲ್ಲಿದೆ?" },
+      { en: "I need help", hi: "मुझे मदद चाहिए", te: "నాకు స���ాయం కావాలి", ta: "எனக்கு உதவி தேவை", kn: "ನನಗೆ ಸಹಾಯ ಬೇಕು" },
+      { en: "How much does this cost?", hi: "इसकी कीमत कितनी है?", te: "దీని ఖరీదు ఎంత?", ta: "இதன் விலை என்ன?", kn: "ಇದರ ಬೆಲೆ ಎಷ್ಟು?" },
+      { en: "Please speak slowly", hi: "कृपया धीरे बोलें", te: "దయచేసి నెమ్మదిగా మాట్లాడండి", ta: "தயவுசெய்து மெதுவாகப் பேசுங்கள்", kn: "ದಯವಿಟ್ಟು ನಿಧಾನವಾಗಿ ಮಾತನಾಡಿ" },
+      { en: "I don't understand", hi: "मुझे समझ नहीं आया", te: "నాకు అర్థం కాలేదు", ta: "எனக்கு புரியவில்லை", kn: "ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ" }
+    ];
+
+    // Data SDK Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        console.log('History data updated:', data.length, 'items');
+        historyData = data;
+        if (currentSection === 'history') {
+          console.log('Rendering history list...');
+          renderHistoryList();
+        }
+      }
+    };
+
+    async function saveToHistory(type, sourceText, resultText, fromLang = '', toLang = '') {
+      if (!window.dataSdk) {
+        console.error('Data SDK not available');
+        return;
+      }
+
+      if (historyData.length >= 999) {
+        showInlineMessage('Maximum history limit (999 items) reached. Please delete some items first.');
+        return;
+      }
+
+      const historyItem = {
+        type: type,
+        source_text: sourceText.substring(0, 500),
+        result_text: resultText.substring(0, 500),
+        from_lang: fromLang,
+        to_lang: toLang,
+        timestamp: new Date().toISOString()
+      };
+
+      const result = await window.dataSdk.create(historyItem);
+      
+      if (!result.isOk) {
+        console.error('Failed to save history:', result.error);
+        showInlineMessage('Failed to save to history. Please try again.');
+      }
+    }
+
+    function showInlineMessage(message) {
+      const messageDiv = document.createElement('div');
+      messageDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #1e293b;
+        color: white;
+        padding: 16px 24px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        z-index: 10000;
+        max-width: 300px;
+        font-size: 14px;
+        line-height: 1.4;
+      `;
+      messageDiv.textContent = message;
+      document.body.appendChild(messageDiv);
+
+      setTimeout(() => {
+        messageDiv.remove();
+      }, 3000);
+    }
+
+    function speakText(text, langCode) {
+      if (!text || text.trim() === '') {
+        console.log('No text to speak');
+        showInlineMessage('No text to speak');
+        return;
+      }
+      
+      if (synth.speaking) {
+        synth.cancel();
+      }
+      
+      setTimeout(() => {
+        try {
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = langCode;
+          utterance.rate = 0.85;
+          utterance.pitch = 1.0;
+          utterance.volume = 1.0;
+          
+          utterance.onstart = function() {
+            console.log('Speech started');
+          };
+          
+          utterance.onend = function() {
+            console.log('Speech ended');
+          };
+          
+          utterance.onerror = function(event) {
+            console.error('Speech error:', event);
+            showInlineMessage('Speech synthesis not available on this device');
+          };
+          
+          synth.speak(utterance);
+          
+          if (synth.paused) {
+            synth.resume();
+          }
+        } catch (error) {
+          console.error('Error in speakText:', error);
+          showInlineMessage('Speech synthesis failed. Please try again.');
+        }
+      }, 200);
+    }
+
+    function showSection(section) {
+      currentSection = section;
+      render();
+    }
+
+    function renderHome() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      return `
+        <div class="animated-bg" style="background: ${config.background_color}; font-family: '${customFont}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; min-height: 100%; padding: 32px 16px; position: relative;">
+          <div class="floating-icon">🗣️</div>
+          <div class="floating-icon">📚</div>
+          <div class="floating-icon">🌍</div>
+          <div class="floating-icon">✍️</div>
+          
+          <div style="max-width: 1200px; margin: 0 auto; position: relative; z-index: 1;">
+            <header style="text-align: center; margin-bottom: 48px;">
+              <h1 class="animate-title" style="color: ${config.text_color}; font-size: ${baseSize * 2.5}px; font-weight: 700; margin-bottom: 8px;">${config.app_title}</h1>
+              <p class="animate-title" style="color: ${config.secondary_color}; font-size: ${baseSize * 1.125}px; animation-delay: 0.2s;">${config.app_subtitle}</p>
+            </header>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+              <div class="section-card" onclick="showSection('text-to-speech')" style="background: ${config.card_color}; border-radius: 16px; padding: 32px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div class="icon-container" style="width: 64px; height: 64px; background: ${config.primary_color}; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                    <path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                  </svg>
+                </div>
+                <h2 style="color: ${config.text_color}; font-size: ${baseSize * 1.5}px; font-weight: 600; margin-bottom: 8px;">${config.text_to_speech_title}</h2>
+                <p style="color: ${config.secondary_color}; font-size: ${baseSize}px;">Type or paste text and hear it spoken aloud in multiple languages</p>
+              </div>
+
+              <div class="section-card" onclick="showSection('image-to-speech')" style="background: ${config.card_color}; border-radius: 16px; padding: 32px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div class="icon-container" style="width: 64px; height: 64px; background: ${config.primary_color}; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <path d="M21 15l-5-5L5 21"/>
+                  </svg>
+                </div>
+                <h2 style="color: ${config.text_color}; font-size: ${baseSize * 1.5}px; font-weight: 600; margin-bottom: 8px;">${config.image_to_speech_title}</h2>
+                <p style="color: ${config.secondary_color}; font-size: ${baseSize}px;">Extract text from images and convert to speech instantly</p>
+              </div>
+
+              <div class="section-card" onclick="showSection('voice-typing')" style="background: ${config.card_color}; border-radius: 16px; padding: 32px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div class="icon-container" style="width: 64px; height: 64px; background: ${config.primary_color}; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                    <line x1="8" y1="23" x2="16" y2="23"/>
+                  </svg>
+                </div>
+                <h2 style="color: ${config.text_color}; font-size: ${baseSize * 1.5}px; font-weight: 600; margin-bottom: 8px;">${config.voice_typing_title}</h2>
+                <p style="color: ${config.secondary_color}; font-size: ${baseSize}px;">Speak naturally and watch your words appear as text</p>
+              </div>
+
+              <div class="section-card" onclick="showSection('translator')" style="background: ${config.card_color}; border-radius: 16px; padding: 32px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div class="icon-container" style="width: 64px; height: 64px; background: ${config.primary_color}; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                    <path d="M5 8l6 6"/>
+                    <path d="M4 14l6-6 2-3"/>
+                    <path d="M2 5h12"/>
+                    <path d="M7 2h1"/>
+                    <path d="M22 22l-5-10-5 10"/>
+                    <path d="M14 18h6"/>
+                  </svg>
+                </div>
+                <h2 style="color: ${config.text_color}; font-size: ${baseSize * 1.5}px; font-weight: 600; margin-bottom: 8px;">${config.translator_title}</h2>
+                <p style="color: ${config.secondary_color}; font-size: ${baseSize}px;">Translate between 5 languages with practice phrases</p>
+              </div>
+
+              <div class="section-card" onclick="showSection('dictionary')" style="background: ${config.card_color}; border-radius: 16px; padding: 32px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div class="icon-container" style="width: 64px; height: 64px; background: ${config.primary_color}; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                  </svg>
+                </div>
+                <h2 style="color: ${config.text_color}; font-size: ${baseSize * 1.5}px; font-weight: 600; margin-bottom: 8px;">${config.dictionary_title}</h2>
+                <p style="color: ${config.secondary_color}; font-size: ${baseSize}px;">Browse 100+ words with translations and audio</p>
+              </div>
+
+              <div class="section-card" onclick="showSection('paragraph-translator')" style="background: ${config.card_color}; border-radius: 16px; padding: 32px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <div class="icon-container" style="width: 64px; height: 64px; background: ${config.primary_color}; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                  </svg>
+                </div>
+                <h2 style="color: ${config.text_color}; font-size: ${baseSize * 1.5}px; font-weight: 600; margin-bottom: 8px;">Paragraph Translator</h2>
+                <p style="color: ${config.secondary_color}; font-size: ${baseSize}px;">Translate entire paragraphs between multiple languages instantly</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTextToSpeech() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      return `
+        <div style="background: ${config.background_color}; font-family: '${customFont}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; min-height: 100%; padding: 32px 16px;">
+          <div style="max-width: 800px; margin: 0 auto;">
+            <button class="back-button" onclick="showSection('home')" style="background: ${config.card_color}; border: none; border-radius: 8px; padding: 12px 20px; color: ${config.text_color}; font-size: ${baseSize}px; cursor: pointer; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+              Back
+            </button>
+
+            <div style="background: ${config.card_color}; border-radius: 16px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+              <h2 style="color: ${config.text_color}; font-size: ${baseSize * 2}px; font-weight: 600; margin-bottom: 24px;">${config.text_to_speech_title}</h2>
+              
+              <label for="tts-text" style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-bottom: 8px;">Enter Text</label>
+              <textarea id="tts-text" placeholder="Type or paste text here..." style="width: 100%; min-height: 150px; padding: 16px; font-size: ${baseSize}px; border: 2px solid #e2e8f0; border-radius: 8px; font-family: inherit; resize: vertical; box-sizing: border-box;"></textarea>
+
+              <label for="tts-lang" style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-top: 16px; margin-bottom: 8px;">Select Language</label>
+              <select id="tts-lang" style="width: 100%; padding: 12px; font-size: ${baseSize}px; border: 2px solid #e2e8f0; border-radius: 8px; background: white; cursor: pointer;">
+                <option value="en-US">English</option>
+                <option value="hi-IN">Hindi</option>
+                <option value="te-IN">Telugu</option>
+                <option value="ta-IN">Tamil</option>
+                <option value="kn-IN">Kannada</option>
+              </select>
+
+              <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button onclick="handleTTSSpeak()" class="animate-btn" style="flex: 1; background: ${config.primary_color}; color: white; border: none; border-radius: 8px; padding: 16px; font-size: ${baseSize * 1.125}px; font-weight: 600; cursor: pointer;">
+                  Speak
+                </button>
+                <button onclick="handleTTSStop()" class="animate-btn" style="flex: 1; background: ${config.secondary_color}; color: white; border: none; border-radius: 8px; padding: 16px; font-size: ${baseSize * 1.125}px; font-weight: 600; cursor: pointer;">
+                  Stop
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderImageToSpeech() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      return `
+        <div style="background: ${config.background_color}; font-family: '${customFont}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; min-height: 100%; padding: 32px 16px;">
+          <div style="max-width: 800px; margin: 0 auto;">
+            <button class="back-button" onclick="showSection('home')" style="background: ${config.card_color}; border: none; border-radius: 8px; padding: 12px 20px; color: ${config.text_color}; font-size: ${baseSize}px; cursor: pointer; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+              Back
+            </button>
+
+            <div style="background: ${config.card_color}; border-radius: 16px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+              <h2 style="color: ${config.text_color}; font-size: ${baseSize * 2}px; font-weight: 600; margin-bottom: 24px;">${config.image_to_speech_title}</h2>
+              
+              <div style="border: 2px dashed #cbd5e1; border-radius: 8px; padding: 40px; text-align: center; margin-bottom: 24px; background: #f8fafc;">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="${config.secondary_color}" stroke-width="2" style="margin: 0 auto 16px;">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="M21 15l-5-5L5 21"/>
+                </svg>
+                <p style="color: ${config.secondary_color}; font-size: ${baseSize}px; margin-bottom: 16px;">Upload any image to extract and read text</p>
+                <p style="color: ${config.secondary_color}; font-size: ${baseSize * 0.875}px; margin-bottom: 16px;">Supports: JPG, PNG, GIF, BMP, WEBP, TIFF, and more</p>
+                <input type="file" id="image-upload" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                <label for="image-upload" class="animate-btn" style="display: inline-block; background: ${config.primary_color}; color: white; padding: 12px 24px; border-radius: 8px; font-size: ${baseSize}px; font-weight: 600; cursor: pointer;">
+                  Choose Image
+                </label>
+              </div>
+
+              <div id="image-result" style="display: none;">
+                <label style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-bottom: 8px;">Extracted Text</label>
+                <textarea id="extracted-text" readonly style="width: 100%; min-height: 150px; padding: 16px; font-size: ${baseSize}px; border: 2px solid #e2e8f0; border-radius: 8px; font-family: inherit; resize: vertical; background: #f8fafc; box-sizing: border-box;"></textarea>
+
+                <label for="image-lang" style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-top: 16px; margin-bottom: 8px;">Select Language</label>
+                <select id="image-lang" style="width: 100%; padding: 12px; font-size: ${baseSize}px; border: 2px solid #e2e8f0; border-radius: 8px; background: white; cursor: pointer;">
+                  <option value="en-US">English</option>
+                  <option value="hi-IN">Hindi</option>
+                  <option value="te-IN">Telugu</option>
+                  <option value="ta-IN">Tamil</option>
+                  <option value="kn-IN">Kannada</option>
+                </select>
+
+                <button onclick="handleImageSpeak()" class="animate-btn" style="width: 100%; background: ${config.primary_color}; color: white; border: none; border-radius: 8px; padding: 16px; font-size: ${baseSize * 1.125}px; font-weight: 600; cursor: pointer; margin-top: 24px;">
+                  Speak Extracted Text
+                </button>
+              </div>
+
+              <div id="image-message" style="padding: 16px; border-radius: 8px; margin-top: 16px; display: none;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVoiceTyping() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      return `
+        <div style="background: ${config.background_color}; font-family: '${customFont}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; min-height: 100%; padding: 32px 16px;">
+          <div style="max-width: 800px; margin: 0 auto;">
+            <button class="back-button" onclick="showSection('home')" style="background: ${config.card_color}; border: none; border-radius: 8px; padding: 12px 20px; color: ${config.text_color}; font-size: ${baseSize}px; cursor: pointer; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+              Back
+            </button>
+
+            <div style="background: ${config.card_color}; border-radius: 16px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+              <h2 style="color: ${config.text_color}; font-size: ${baseSize * 2}px; font-weight: 600; margin-bottom: 24px;">${config.voice_typing_title}</h2>
+              
+              <label for="voice-lang" style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-bottom: 8px;">Select Language</label>
+              <select id="voice-lang" style="width: 100%; padding: 12px; font-size: ${baseSize}px; border: 2px solid #e2e8f0; border-radius: 8px; background: white; cursor: pointer; margin-bottom: 24px;">
+                <option value="en-US">English</option>
+                <option value="hi-IN">Hindi</option>
+                <option value="te-IN">Telugu</option>
+                <option value="ta-IN">Tamil</option>
+                <option value="kn-IN">Kannada</option>
+              </select>
+
+              <div style="text-align: center; margin-bottom: 24px;">
+                <button id="voice-btn" onclick="toggleVoiceRecognition()" class="pulse-btn" style="width: 120px; height: 120px; background: ${config.primary_color}; color: white; border: none; border-radius: 50%; font-size: ${baseSize}px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: all 0.2s;">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="display: block; margin: 0 auto 8px;">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                    <line x1="8" y1="23" x2="16" y2="23"/>
+                  </svg>
+                  <span id="voice-status">Start</span>
+                </button>
+                <p id="voice-instruction" style="color: ${config.secondary_color}; font-size: ${baseSize * 0.875}px; margin-top: 16px;">Click the microphone to start speaking</p>
+              </div>
+
+              <label style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-bottom: 8px;">Transcribed Text</label>
+              <textarea id="voice-text" readonly style="width: 100%; min-height: 150px; padding: 16px; font-size: ${baseSize}px; border: 2px solid #e2e8f0; border-radius: 8px; font-family: inherit; resize: vertical; background: #f8fafc; box-sizing: border-box;"></textarea>
+
+              <button onclick="handleClearVoiceText()" class="animate-btn" style="width: 100%; background: ${config.secondary_color}; color: white; border: none; border-radius: 8px; padding: 16px; font-size: ${baseSize * 1.125}px; font-weight: 600; cursor: pointer; margin-top: 16px;">
+                Clear Text
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDictionary() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      return `
+        <div style="background: ${config.background_color}; font-family: '${customFont}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; min-height: 100%; padding: 32px 16px;">
+          <div style="max-width: 1000px; margin: 0 auto;">
+            <button class="back-button" onclick="showSection('home')" style="background: ${config.card_color}; border: none; border-radius: 8px; padding: 12px 20px; color: ${config.text_color}; font-size: ${baseSize}px; cursor: pointer; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+              Back
+            </button>
+
+            <div style="background: ${config.card_color}; border-radius: 16px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 24px;">
+              <h2 style="color: ${config.text_color}; font-size: ${baseSize * 2}px; font-weight: 600; margin-bottom: 16px;">${config.dictionary_title}</h2>
+              
+              <div style="display: grid; grid-template-columns: 1fr auto; gap: 16px; margin-bottom: 24px;">
+                <div>
+                  <label for="dict-search" style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-bottom: 8px;">Search Words</label>
+                  <input type="text" id="dict-search" placeholder="Type to search..." onkeyup="filterDictionary()" style="width: 100%; padding: 12px; font-size: ${baseSize}px; border: 2px solid #e2e8f0; border-radius: 8px; box-sizing: border-box;">
+                </div>
+                <div>
+                  <label for="dict-lang" style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-bottom: 8px;">Language</label>
+                  <select id="dict-lang" onchange="filterDictionary()" style="width: 100%; padding: 12px; font-size: ${baseSize}px; border: 2px solid #e2e8f0; border-radius: 8px; background: white; cursor: pointer;">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                    <option value="te">Telugu</option>
+                    <option value="ta">Tamil</option>
+                    <option value="kn">Kannada</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+                <button onclick="filterByCategory('all')" class="category-btn" data-category="all" style="padding: 8px 16px; background: ${config.primary_color}; color: white; border: none; border-radius: 6px; font-size: ${baseSize * 0.875}px; cursor: pointer;">All</button>
+                <button onclick="filterByCategory('basic')" class="category-btn" data-category="basic" style="padding: 8px 16px; background: ${config.secondary_color}; color: white; border: none; border-radius: 6px; font-size: ${baseSize * 0.875}px; cursor: pointer;">Basic</button>
+                <button onclick="filterByCategory('greeting')" class="category-btn" data-category="greeting" style="padding: 8px 16px; background: ${config.secondary_color}; color: white; border: none; border-radius: 6px; font-size: ${baseSize * 0.875}px; cursor: pointer;">Greetings</button>
+                <button onclick="filterByCategory('number')" class="category-btn" data-category="number" style="padding: 8px 16px; background: ${config.secondary_color}; color: white; border: none; border-radius: 6px; font-size: ${baseSize * 0.875}px; cursor: pointer;">Numbers</button>
+                <button onclick="filterByCategory('color')" class="category-btn" data-category="color" style="padding: 8px 16px; background: ${config.secondary_color}; color: white; border: none; border-radius: 6px; font-size: ${baseSize * 0.875}px; cursor: pointer;">Colors</button>
+                <button onclick="filterByCategory('family')" class="category-btn" data-category="family" style="padding: 8px 16px; background: ${config.secondary_color}; color: white; border: none; border-radius: 6px; font-size: ${baseSize * 0.875}px; cursor: pointer;">Family</button>
+                <button onclick="filterByCategory('verb')" class="category-btn" data-category="verb" style="padding: 8px 16px; background: ${config.secondary_color}; color: white; border: none; border-radius: 6px; font-size: ${baseSize * 0.875}px; cursor: pointer;">Verbs</button>
+                <button onclick="filterByCategory('adjective')" class="category-btn" data-category="adjective" style="padding: 8px 16px; background: ${config.secondary_color}; color: white; border: none; border-radius: 6px; font-size: ${baseSize * 0.875}px; cursor: pointer;">Adjectives</button>
+              </div>
+
+              <div id="word-count" style="color: ${config.secondary_color}; font-size: ${baseSize * 0.875}px; margin-bottom: 16px;">Showing ${dictionaryWords.length} words</div>
+              
+              <div id="dictionary-list" style="max-height: 60vh; overflow-y: auto;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    let currentCategory = 'all';
+
+    function renderDictionaryList() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const dictList = document.getElementById('dictionary-list');
+      if (!dictList) return;
+
+      const searchTerm = document.getElementById('dict-search')?.value.toLowerCase() || '';
+      const selectedLang = document.getElementById('dict-lang')?.value || 'en';
+
+      let filteredWords = dictionaryWords;
+      
+      if (currentCategory !== 'all') {
+        filteredWords = filteredWords.filter(word => word.type === currentCategory);
+      }
+
+      if (searchTerm) {
+        filteredWords = filteredWords.filter(word => 
+          word.en.toLowerCase().includes(searchTerm) ||
+          word[selectedLang].includes(searchTerm)
+        );
+      }
+
+      document.getElementById('word-count').textContent = `Showing ${filteredWords.length} words`;
+
+      dictList.innerHTML = filteredWords.map((word, index) => `
+        <div class="practice-item" style="padding: 16px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+          <div style="flex: 1;">
+            <p style="color: ${config.text_color}; font-size: ${baseSize * 1.125}px; margin-bottom: 4px; font-weight: 600;">${word.en}</p>
+            <p style="color: ${config.secondary_color}; font-size: ${baseSize}px;">${word[selectedLang]}</p>
+            <span style="display: inline-block; margin-top: 4px; padding: 2px 8px; background: ${config.primary_color}20; color: ${config.primary_color}; border-radius: 4px; font-size: ${baseSize * 0.75}px; text-transform: capitalize;">${word.type}</span>
+          </div>
+          <button onclick="handleDictionarySpeak('${word[selectedLang].replace(/'/g, "\\'")}', '${selectedLang}')" class="animate-btn" style="background: ${config.primary_color}; color: white; border: none; border-radius: 6px; padding: 10px 16px; font-size: ${baseSize * 0.875}px; cursor: pointer; white-space: nowrap; flex-shrink: 0;">
+            🔊 Speak
+          </button>
+        </div>
+      `).join('');
+    }
+
+    window.filterDictionary = function() {
+      renderDictionaryList();
+    };
+
+    window.filterByCategory = function(category) {
+      currentCategory = category;
+      const config = window.elementSdk?.config || defaultConfig;
+      
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        if (btn.dataset.category === category) {
+          btn.style.background = config.primary_color;
+        } else {
+          btn.style.background = config.secondary_color;
+        }
+      });
+      
+      renderDictionaryList();
+    };
+
+    window.handleDictionarySpeak = function(word, lang) {
+      speakText(word, languages[lang].code);
+    };
+
+    function renderTranslator() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      return `
+        <div style="background: ${config.background_color}; font-family: '${customFont}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; min-height: 100%; padding: 32px 16px;">
+          <div style="max-width: 1000px; margin: 0 auto;">
+            <button class="back-button" onclick="showSection('home')" style="background: ${config.card_color}; border: none; border-radius: 8px; padding: 12px 20px; color: ${config.text_color}; font-size: ${baseSize}px; cursor: pointer; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+              Back
+            </button>
+
+            <div style="background: ${config.card_color}; border-radius: 16px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 24px;">
+              <h2 style="color: ${config.text_color}; font-size: ${baseSize * 2}px; font-weight: 600; margin-bottom: 24px;">${config.translator_title}</h2>
+              
+              <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: end; margin-bottom: 24px;">
+                <div>
+                  <label for="from-lang" style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-bottom: 8px;">From</label>
+                  <select id="from-lang" style="width: 100%; padding: 12px; font-size: ${baseSize}px; border: 2px solid #e2e8f0; border-radius: 8px; background: white; cursor: pointer;">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                    <option value="te">Telugu</option>
+                    <option value="ta">Tamil</option>
+                    <option value="kn">Kannada</option>
+                  </select>
+                </div>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${config.primary_color}" stroke-width="2" style="margin-bottom: 12px;">
+                  <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+                <div>
+                  <label for="to-lang" style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-bottom: 8px;">To</label>
+                  <select id="to-lang" style="width: 100%; padding: 12px; font-size: ${baseSize}px; border: 2px solid #e2e8f0; border-radius: 8px; background: white; cursor: pointer;">
+                    <option value="en">English</option>
+                    <option value="hi" selected>Hindi</option>
+                    <option value="te">Telugu</option>
+                    <option value="ta">Tamil</option>
+                    <option value="kn">Kannada</option>
+                  </select>
+                </div>
+              </div>
+
+              <label for="translate-text" style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-bottom: 8px;">Enter Text to Translate</label>
+              <textarea id="translate-text" placeholder="Type text here..." style="width: 100%; min-height: 100px; padding: 16px; font-size: ${baseSize}px; border: 2px solid #e2e8f0; border-radius: 8px; font-family: inherit; resize: vertical; box-sizing: border-box; margin-bottom: 16px;"></textarea>
+
+              <button onclick="handleTranslate()" class="animate-btn" style="width: 100%; background: ${config.primary_color}; color: white; border: none; border-radius: 8px; padding: 16px; font-size: ${baseSize * 1.125}px; font-weight: 600; cursor: pointer; margin-bottom: 16px;">
+                Translate
+              </button>
+
+              <div id="translation-result" style="display: none;">
+                <label style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-bottom: 8px;">Translation</label>
+                <div id="translated-text" style="padding: 16px; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; min-height: 60px; font-size: ${baseSize * 1.125}px; color: ${config.text_color}; margin-bottom: 16px;"></div>
+                <button onclick="handleSpeakTranslation()" class="animate-btn" style="width: 100%; background: ${config.primary_color}; color: white; border: none; border-radius: 8px; padding: 16px; font-size: ${baseSize * 1.125}px; font-weight: 600; cursor: pointer;">
+                  🔊 Speak Translation
+                </button>
+              </div>
+            </div>
+
+            <div style="background: ${config.card_color}; border-radius: 16px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+              <h3 style="color: ${config.text_color}; font-size: ${baseSize * 1.5}px; font-weight: 600; margin-bottom: 16px;">Practice Phrases (${practiceContent.length}+ phrases)</h3>
+              <div id="practice-list"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPracticeList() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const practiceList = document.getElementById('practice-list');
+      if (!practiceList) return;
+
+      const fromLang = document.getElementById('from-lang')?.value || 'en';
+      const toLang = document.getElementById('to-lang')?.value || 'hi';
+
+      practiceList.innerHTML = practiceContent.map((item, index) => `
+        <div class="practice-item" style="padding: 16px; border-bottom: 1px solid #e2e8f0; cursor: pointer;" onclick="handlePracticeClick(${index})">
+          <div style="display: flex; justify-content: space-between; align-items: start; gap: 16px;">
+            <div style="flex: 1;">
+              <p style="color: ${config.text_color}; font-size: ${baseSize}px; margin-bottom: 4px; font-weight: 500;">${item[fromLang]}</p>
+              <p style="color: ${config.secondary_color}; font-size: ${baseSize * 0.875}px;">${item[toLang]}</p>
+            </div>
+            <button onclick="event.stopPropagation(); handlePracticeSpeech(${index}, '${fromLang}')" class="animate-btn" style="background: ${config.primary_color}; color: white; border: none; border-radius: 6px; padding: 8px 12px; font-size: ${baseSize * 0.875}px; cursor: pointer; white-space: nowrap;">
+              🔊 Speak
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderParagraphTranslator() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      return `
+        <div style="background: ${config.background_color}; font-family: '${customFont}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; min-height: 100%; padding: 32px 16px;">
+          <div style="max-width: 1000px; margin: 0 auto;">
+            <button class="back-button" onclick="showSection('home')" style="background: ${config.card_color}; border: none; border-radius: 8px; padding: 12px 20px; color: ${config.text_color}; font-size: ${baseSize}px; cursor: pointer; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+              Back
+            </button>
+
+            <div style="background: ${config.card_color}; border-radius: 16px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+              <h2 style="color: ${config.text_color}; font-size: ${baseSize * 2}px; font-weight: 600; margin-bottom: 24px;">Paragraph Translator</h2>
+              
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                <div>
+                  <label for="para-from-lang" style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-bottom: 8px;">From Language</label>
+                  <select id="para-from-lang" style="width: 100%; padding: 12px; font-size: ${baseSize}px; border: 2px solid #e2e8f0; border-radius: 8px; background: white; cursor: pointer;">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                    <option value="te">Telugu</option>
+                    <option value="ta">Tamil</option>
+                    <option value="kn">Kannada</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="para-to-lang" style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-bottom: 8px;">To Language</label>
+                  <select id="para-to-lang" style="width: 100%; padding: 12px; font-size: ${baseSize}px; border: 2px solid #e2e8f0; border-radius: 8px; background: white; cursor: pointer;">
+                    <option value="en">English</option>
+                    <option value="hi" selected>Hindi</option>
+                    <option value="te">Telugu</option>
+                    <option value="ta">Tamil</option>
+                    <option value="kn">Kannada</option>
+                  </select>
+                </div>
+              </div>
+
+              <label for="para-input" style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-bottom: 8px;">Enter Paragraph</label>
+              <textarea id="para-input" placeholder="Type or paste your paragraph here..." style="width: 100%; min-height: 200px; padding: 16px; font-size: ${baseSize}px; border: 2px solid #e2e8f0; border-radius: 8px; font-family: inherit; resize: vertical; box-sizing: border-box; margin-bottom: 16px;"></textarea>
+
+              <div style="display: flex; gap: 12px; margin-bottom: 24px;">
+                <button onclick="handleParagraphTranslate()" class="animate-btn" style="flex: 1; background: ${config.primary_color}; color: white; border: none; border-radius: 8px; padding: 16px; font-size: ${baseSize * 1.125}px; font-weight: 600; cursor: pointer;">
+                  Translate Paragraph
+                </button>
+                <button onclick="handleSpeakParagraphInput()" class="animate-btn" style="background: ${config.primary_color}; color: white; border: none; border-radius: 8px; padding: 16px 24px; font-size: ${baseSize * 1.125}px; font-weight: 600; cursor: pointer;">
+                  🔊 Speak
+                </button>
+              </div>
+
+              <div id="para-translation-result" style="display: none;">
+                <label style="display: block; color: ${config.text_color}; font-size: ${baseSize}px; font-weight: 500; margin-bottom: 8px;">Translated Paragraph</label>
+                <div id="para-translated-text" style="padding: 16px; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 8px; min-height: 100px; font-size: ${baseSize}px; color: ${config.text_color}; margin-bottom: 16px; white-space: pre-wrap; line-height: 1.6;"></div>
+                <button onclick="handleSpeakParagraphTranslation()" class="animate-btn" style="width: 100%; background: ${config.primary_color}; color: white; border: none; border-radius: 8px; padding: 16px; font-size: ${baseSize * 1.125}px; font-weight: 600; cursor: pointer; margin-bottom: 12px;">
+                  🔊 Speak Translation
+                </button>
+              </div>
+
+              <div id="para-translation-status" style="padding: 16px; border-radius: 8px; margin-top: 16px; display: none;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      
+      return `
+        <div style="background: ${config.background_color}; font-family: '${customFont}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; min-height: 100%; padding: 32px 16px;">
+          <div style="max-width: 1200px; margin: 0 auto;">
+            <button class="back-button" onclick="showSection('home')" style="background: ${config.card_color}; border: none; border-radius: 8px; padding: 12px 20px; color: ${config.text_color}; font-size: ${baseSize}px; cursor: pointer; margin-bottom: 24px; display: flex; align-items: center; gap: 8px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+              Back
+            </button>
+
+            <div style="background: ${config.card_color}; border-radius: 16px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+                <div>
+                  <h2 style="color: ${config.text_color}; font-size: ${baseSize * 2}px; font-weight: 600; margin-bottom: 8px;">Learning History</h2>
+                  <p style="color: ${config.secondary_color}; font-size: ${baseSize}px;">${historyData.length} saved items</p>
+                </div>
+                ${historyData.length > 0 ? `
+                  <button onclick="handleClearAllHistory()" class="animate-btn" style="background: #ef4444; color: white; border: none; border-radius: 8px; padding: 12px 24px; font-size: ${baseSize}px; font-weight: 600; cursor: pointer;">
+                    🗑️ Clear All History
+                  </button>
+                ` : ''}
+              </div>
+
+              <div id="history-list"></div>
+              
+              ${historyData.length === 0 ? `
+                <div style="text-align: center; padding: 60px 20px;">
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="${config.secondary_color}" stroke-width="2" style="margin: 0 auto 16px; opacity: 0.5;">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  <p style="color: ${config.secondary_color}; font-size: ${baseSize * 1.125}px; margin-bottom: 8px;">No history yet</p>
+                  <p style="color: ${config.secondary_color}; font-size: ${baseSize * 0.875}px;">Start using the translation and voice typing features to save your activity</p>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHistoryList() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const historyList = document.getElementById('history-list');
+      if (!historyList) return;
+
+      const sortedHistory = [...historyData].sort((a, b) => 
+        new Date(b.timestamp) - new Date(a.timestamp)
+      );
+
+      historyList.innerHTML = sortedHistory.map((item) => {
+        const date = new Date(item.timestamp);
+        const formattedDate = date.toLocaleDateString();
+        const formattedTime = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        
+        let typeLabel = '';
+        let typeColor = config.primary_color;
+        
+        switch(item.type) {
+          case 'translation':
+            typeLabel = '🔄 Translation';
+            break;
+          case 'paragraph_translation':
+            typeLabel = '📄 Paragraph Translation';
+            break;
+          case 'voice_typing':
+            typeLabel = '🎤 Voice Typing';
+            typeColor = '#10b981';
+            break;
+          case 'image_to_speech':
+            typeLabel = '🖼️ Image to Speech';
+            typeColor = '#8b5cf6';
+            break;
+          default:
+            typeLabel = '📝 Activity';
+        }
+
+        return `
+          <div class="practice-item" style="padding: 20px; border-bottom: 1px solid #e2e8f0; margin-bottom: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 12px;">
+              <div style="flex: 1;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+                  <span style="display: inline-block; padding: 4px 12px; background: ${typeColor}20; color: ${typeColor}; border-radius: 4px; font-size: ${baseSize * 0.75}px; font-weight: 600;">${typeLabel}</span>
+                  <span style="display: inline-block; padding: 4px 8px; background: #dbeafe; color: #1e40af; border-radius: 4px; font-size: ${baseSize * 0.75}px; font-weight: 500;">📅 ${formattedDate}</span>
+                  <span style="display: inline-block; padding: 4px 8px; background: #fef3c7; color: #92400e; border-radius: 4px; font-size: ${baseSize * 0.75}px; font-weight: 500;">🕐 ${formattedTime}</span>
+                </div>
+                
+                ${item.from_lang && item.to_lang ? `
+                  <p style="color: ${config.secondary_color}; font-size: ${baseSize * 0.875}px; margin-bottom: 4px;">
+                    ${languages[item.from_lang]?.name || item.from_lang} → ${languages[item.to_lang]?.name || item.to_lang}
+                  </p>
+                ` : ''}
+                
+                <p style="color: ${config.text_color}; font-size: ${baseSize}px; margin-bottom: 8px; font-weight: 500;">
+                  ${item.source_text}
+                </p>
+                
+                ${item.result_text ? `
+                  <p style="color: ${config.secondary_color}; font-size: ${baseSize * 0.875}px; padding: 12px; background: #f8fafc; border-radius: 6px; margin-top: 8px;">
+                    ${item.result_text}
+                  </p>
+                ` : ''}
+              </div>
+              
+              <button onclick="handleDeleteHistoryItem('${item.__backendId}')" class="animate-btn" style="background: #ef4444; color: white; border: none; border-radius: 6px; padding: 8px 12px; font-size: ${baseSize * 0.875}px; cursor: pointer; white-space: nowrap; flex-shrink: 0;">
+                🗑️ Delete
+              </button>
+            </div>
+            
+            ${item.result_text && item.to_lang ? `
+              <button onclick="handleSpeakHistoryItem('${item.result_text.replace(/'/g, "\\'")}', '${item.to_lang}')" class="animate-btn" style="background: ${config.primary_color}; color: white; border: none; border-radius: 6px; padding: 8px 16px; font-size: ${baseSize * 0.875}px; cursor: pointer; margin-right: 8px;">
+                🔊 Speak Translation
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.handleDeleteHistoryItem = async function(backendId) {
+      if (!window.dataSdk) return;
+
+      const itemToDelete = historyData.find(item => item.__backendId === backendId);
+      if (!itemToDelete) return;
+
+      const button = event.target;
+      const originalText = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '⏳ Deleting...';
+
+      const result = await window.dataSdk.delete(itemToDelete);
+      
+      if (!result.isOk) {
+        console.error('Failed to delete history item:', result.error);
+        button.innerHTML = originalText;
+        button.disabled = false;
+        showInlineMessage('Failed to delete item. Please try again.');
+      } else {
+        showInlineMessage('✅ Item deleted successfully!');
+      }
+    };
+
+    window.handleClearAllHistory = async function() {
+      if (!window.dataSdk || historyData.length === 0) return;
+
+      const button = event.target;
+      const originalText = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '⏳ Clearing...';
+
+      try {
+        for (const item of historyData) {
+          const result = await window.dataSdk.delete(item);
+          if (!result.isOk) {
+            console.error('Failed to delete item:', result.error);
+          }
+        }
+        showInlineMessage('✅ All history cleared successfully!');
+      } catch (error) {
+        console.error('Error clearing history:', error);
+        showInlineMessage('❌ Failed to clear some items. Please try again.');
+        button.innerHTML = originalText;
+        button.disabled = false;
+      }
+    };
+
+    window.handleSpeakHistoryItem = function(text, lang) {
+      speakText(text, languages[lang].code);
+    };
+
+    window.handleTTSSpeak = function() {
+      const text = document.getElementById('tts-text')?.value;
+      const lang = document.getElementById('tts-lang')?.value;
+      
+      if (!text || text.trim() === '') {
+        showInlineMessage('Please enter some text to speak.');
+        return;
+      }
+      
+      speakText(text, lang);
+    };
+
+    window.handleTTSStop = function() {
+      synth.cancel();
+    };
+
+    window.handleImageUpload = async function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showInlineMessage('Please upload a valid image file');
+        event.target.value = '';
+        return;
+      }
+
+      const messageDiv = document.getElementById('image-message');
+      const extractedTextArea = document.getElementById('extracted-text');
+      const resultDiv = document.getElementById('image-result');
+      
+      messageDiv.style.display = 'block';
+      messageDiv.style.background = '#dbeafe';
+      messageDiv.style.color = '#1e40af';
+      messageDiv.innerHTML = '🔄 Loading OCR engine... Please wait';
+      extractedTextArea.value = 'Initializing text extraction...';
+      resultDiv.style.display = 'block';
+
+      try {
+        const reader = new FileReader();
+        
+        reader.onload = async function(e) {
+          const imageData = e.target.result;
+          
+          messageDiv.innerHTML = '🔄 Loading OCR engine...';
+          extractedTextArea.value = 'Loading text recognition engine...';
+
+          const worker = await Tesseract.createWorker('eng', 1, {
+            logger: (m) => {
+              console.log(m);
+              if (m.status === 'loading tesseract core') {
+                messageDiv.innerHTML = '🔄 Loading OCR engine...';
+                extractedTextArea.value = 'Loading text recognition engine...';
+              } else if (m.status === 'initializing tesseract') {
+                messageDiv.innerHTML = '🔄 Initializing OCR...';
+                extractedTextArea.value = 'Preparing to extract text...';
+              } else if (m.status === 'loading language traineddata') {
+                messageDiv.innerHTML = '🔄 Loading language data...';
+                extractedTextArea.value = 'Loading English language model...';
+              } else if (m.status === 'initializing api') {
+                messageDiv.innerHTML = '🔄 Starting text recognition...';
+                extractedTextArea.value = 'Starting text extraction...';
+              } else if (m.status === 'recognizing text') {
+                const progress = Math.round(m.progress * 100);
+                messageDiv.innerHTML = `🔄 Extracting text... ${progress}%`;
+                extractedTextArea.value = `Processing image: ${progress}% complete\n\nPlease wait...`;
+              }
+            }
+          });
+
+          await worker.setParameters({
+            tessedit_pageseg_mode: Tesseract.PSM.AUTO,
+            preserve_interword_spaces: '1',
+          });
+
+          const { data: { text, confidence } } = await worker.recognize(imageData);
+          
+          await worker.terminate();
+
+          const extractedText = text.trim();
+          
+          if (extractedText && extractedText.length > 0) {
+            extractedTextArea.value = extractedText;
+            messageDiv.style.background = '#d1fae5';
+            messageDiv.style.color = '#065f46';
+            const confidencePercent = Math.round(confidence);
+            messageDiv.innerHTML = `✅ Text extracted successfully! (Confidence: ${confidencePercent}%)`;
+            
+            if (window.dataSdk) {
+              await saveToHistory('image_to_speech', file.name, extractedText);
+            }
+          } else {
+            extractedTextArea.value = 'No text found in the image.\n\nTry:\n• An image with clearer text\n• Higher resolution image\n• Better lighting/contrast';
+            messageDiv.style.background = '#fef3c7';
+            messageDiv.style.color = '#92400e';
+            messageDiv.innerHTML = '⚠️ No text detected. Try a clearer image with visible text.';
+          }
+        };
+
+        reader.onerror = function() {
+          extractedTextArea.value = 'Error reading image file.\n\nPlease try:\n• A different image\n• Smaller file size';
+          messageDiv.style.background = '#fee2e2';
+          messageDiv.style.color = '#991b1b';
+          messageDiv.innerHTML = '❌ Failed to read image file. Please try again.';
+        };
+
+        reader.readAsDataURL(file);
+        
+      } catch (error) {
+        console.error('OCR Error:', error);
+        extractedTextArea.value = 'Error extracting text.\n\nPlease try:\n• A different image\n• Smaller file size\n• Common format (JPG, PNG)';
+        messageDiv.style.background = '#fee2e2';
+        messageDiv.style.color = '#991b1b';
+        messageDiv.innerHTML = '❌ Extraction failed: ' + (error.message || 'Unknown error. Please try again.');
+      }
+      
+      event.target.value = '';
+    };
+
+    window.handleImageSpeak = function() {
+      const text = document.getElementById('extracted-text')?.value;
+      const lang = document.getElementById('image-lang')?.value;
+      
+      if (!text || text.includes('Error') || text.includes('No text found') || text.includes('Extracting') || text.includes('Processing')) {
+        showInlineMessage('Please upload an image with text first.');
+        return;
+      }
+      
+      speakText(text, lang);
+    };
+
+    async function requestMicrophonePermission() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(track => track.stop());
+        return true;
+      } catch (error) {
+        console.error('Microphone permission error:', error);
+        if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+          showInlineMessage('🎤 Please allow microphone access in your browser settings');
+        } else if (error.name === 'NotFoundError') {
+          showInlineMessage('🎤 No microphone found on your device');
+        } else {
+          showInlineMessage('🎤 Unable to access microphone. Please check permissions.');
+        }
+        return false;
+      }
+    }
+
+    window.toggleVoiceRecognition = async function() {
+      if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        showInlineMessage('Speech recognition is not supported in this browser. Please try Chrome or Edge.');
+        return;
+      }
+
+      const hasPermission = await requestMicrophonePermission();
+      if (!hasPermission) {
+        return;
+      }
+
+      if (!recognition) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onstart = function() {
+          const config = window.elementSdk?.config || defaultConfig;
+          const voiceBtn = document.getElementById('voice-btn');
+          const voiceStatus = document.getElementById('voice-status');
+          const voiceInstruction = document.getElementById('voice-instruction');
+          
+          if (voiceBtn) voiceBtn.style.background = '#ef4444';
+          if (voiceStatus) voiceStatus.textContent = 'Stop';
+          if (voiceInstruction) {
+            voiceInstruction.textContent = 'Listening... Click to stop';
+            voiceInstruction.style.color = config.primary_color;
+          }
+        };
+
+        recognition.onresult = function(event) {
+          let interimTranscript = '';
+          let finalTranscript = '';
+
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscript += transcript + ' ';
+            } else {
+              interimTranscript += transcript;
+            }
+          }
+
+          const textarea = document.getElementById('voice-text');
+          if (textarea && finalTranscript) {
+            textarea.value += finalTranscript;
+            // Auto-scroll to bottom on mobile
+            textarea.scrollTop = textarea.scrollHeight;
+          }
+        };
+
+        recognition.onerror = function(event) {
+          const config = window.elementSdk?.config || defaultConfig;
+          console.error('Speech recognition error:', event.error);
+          
+          const voiceBtn = document.getElementById('voice-btn');
+          const voiceStatus = document.getElementById('voice-status');
+          const voiceInstruction = document.getElementById('voice-instruction');
+          
+          if (voiceBtn) voiceBtn.style.background = config.primary_color;
+          if (voiceStatus) voiceStatus.textContent = 'Start';
+          if (voiceInstruction) {
+            if (event.error === 'not-allowed') {
+              voiceInstruction.textContent = 'Microphone permission denied. Please allow microphone access.';
+              showInlineMessage('Please allow microphone access in your browser settings');
+            } else if (event.error === 'no-speech') {
+              voiceInstruction.textContent = 'No speech detected. Click to try again';
+            } else {
+              voiceInstruction.textContent = 'Error occurred. Click to try again';
+            }
+            voiceInstruction.style.color = config.secondary_color;
+          }
+        };
+
+        recognition.onend = function() {
+          const config = window.elementSdk?.config || defaultConfig;
+          const voiceBtn = document.getElementById('voice-btn');
+          const voiceStatus = document.getElementById('voice-status');
+          const voiceInstruction = document.getElementById('voice-instruction');
+          
+          if (voiceBtn) voiceBtn.style.background = config.primary_color;
+          if (voiceStatus) voiceStatus.textContent = 'Start';
+          if (voiceInstruction) {
+            voiceInstruction.textContent = 'Click the microphone to start speaking';
+            voiceInstruction.style.color = config.secondary_color;
+          }
+        };
+      }
+
+      const lang = document.getElementById('voice-lang')?.value || 'en-US';
+      const isListening = document.getElementById('voice-status')?.textContent === 'Stop';
+
+      if (isListening) {
+        recognition.stop();
+      } else {
+        recognition.lang = lang;
+        try {
+          recognition.start();
+        } catch (error) {
+          console.error('Error starting recognition:', error);
+          showInlineMessage('Could not start voice recognition. Please try again.');
+        }
+      }
+    };
+
+    window.handleSaveVoiceText = async function() {
+      const text = document.getElementById('voice-text')?.value;
+      const lang = document.getElementById('voice-lang')?.value;
+      
+      if (!text || text.trim() === '') {
+        showInlineMessage('No text to save. Please record something first.');
+        return;
+      }
+
+      const langKey = Object.keys(languages).find(key => languages[key].code === lang) || 'en';
+      
+      const button = event.target;
+      const originalText = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '⏳ Saving...';
+      
+      await saveToHistory('voice_typing', text, '', langKey, '');
+      
+      button.innerHTML = originalText;
+      button.disabled = false;
+      
+      showInlineMessage('✅ Voice typing saved to history!');
+    };
+
+    window.handleClearVoiceText = function() {
+      const textarea = document.getElementById('voice-text');
+      if (textarea) {
+        textarea.value = '';
+      }
+    };
+
+    window.handleTranslate = function() {
+      const text = document.getElementById('translate-text')?.value;
+      if (!text) {
+        showInlineMessage('Please enter text to translate');
+        return;
+      }
+
+      const fromLang = document.getElementById('from-lang')?.value;
+      const toLang = document.getElementById('to-lang')?.value;
+
+      if (fromLang === toLang) {
+        showInlineMessage('Please select different languages');
+        return;
+      }
+
+      const matchingPhrase = practiceContent.find(item => 
+        item[fromLang].toLowerCase() === text.toLowerCase().trim()
+      );
+
+      const translatedText = matchingPhrase ? matchingPhrase[toLang] : 
+        `Translation from ${languages[fromLang].name} to ${languages[toLang].name}: [In production, this would use a translation API]`;
+
+      document.getElementById('translated-text').textContent = translatedText;
+      document.getElementById('translation-result').style.display = 'block';
+    };
+
+    window.handleSpeakTranslation = function() {
+      const text = document.getElementById('translated-text')?.textContent;
+      const toLang = document.getElementById('to-lang')?.value;
+      speakText(text, languages[toLang].code);
+    };
+
+    window.handleSaveTranslation = async function() {
+      const sourceText = document.getElementById('translate-text')?.value;
+      const translatedText = document.getElementById('translated-text')?.textContent;
+      const fromLang = document.getElementById('from-lang')?.value;
+      const toLang = document.getElementById('to-lang')?.value;
+
+      if (!sourceText || !translatedText) {
+        showInlineMessage('Please translate text first before saving.');
+        return;
+      }
+
+      const button = event.target;
+      const originalText = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '⏳ Saving...';
+
+      await saveToHistory('translation', sourceText, translatedText, fromLang, toLang);
+      
+      button.innerHTML = originalText;
+      button.disabled = false;
+      
+      showInlineMessage('✅ Translation saved to history!');
+    };
+
+    window.handlePracticeClick = function(index) {
+      const item = practiceContent[index];
+      const fromLang = document.getElementById('from-lang')?.value || 'en';
+      const translateTextArea = document.getElementById('translate-text');
+      if (translateTextArea) {
+        translateTextArea.value = item[fromLang];
+        handleTranslate();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+
+    window.handlePracticeSpeech = function(index, lang) {
+      const item = practiceContent[index];
+      speakText(item[lang], languages[lang].code);
+    };
+
+    window.handleParagraphTranslate = async function() {
+      const input = document.getElementById('para-input')?.value;
+      const fromLang = document.getElementById('para-from-lang')?.value;
+      const toLang = document.getElementById('para-to-lang')?.value;
+      const statusDiv = document.getElementById('para-translation-status');
+      const resultDiv = document.getElementById('para-translation-result');
+      const translatedTextDiv = document.getElementById('para-translated-text');
+
+      if (!input || input.trim() === '') {
+        statusDiv.style.display = 'block';
+        statusDiv.style.background = '#fef3c7';
+        statusDiv.style.color = '#92400e';
+        statusDiv.textContent = '⚠️ Please enter some text to translate';
+        return;
+      }
+
+      if (fromLang === toLang) {
+        statusDiv.style.display = 'block';
+        statusDiv.style.background = '#fef3c7';
+        statusDiv.style.color = '#92400e';
+        statusDiv.textContent = '⚠️ Please select different source and target languages';
+        return;
+      }
+
+      statusDiv.style.display = 'block';
+      statusDiv.style.background = '#dbeafe';
+      statusDiv.style.color = '#1e40af';
+      statusDiv.textContent = '🔄 Translating... Please wait';
+
+      try {
+        const sentences = input.match(/[^.!?]+[.!?]+/g) || [input];
+        let translatedParagraph = '';
+
+        for (let sentence of sentences) {
+          const trimmedSentence = sentence.trim();
+          if (trimmedSentence) {
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmedSentence)}&langpair=${fromLang}|${toLang}`;
+            
+            const response = await fetch(url);
+            const data = await response.json();
+            
+            if (data.responseStatus === 200 && data.responseData) {
+              translatedParagraph += data.responseData.translatedText + ' ';
+            } else {
+              throw new Error('Translation failed');
+            }
+            
+            await new Promise(resolve => setTimeout(resolve, 300));
+          }
+        }
+
+        translatedTextDiv.textContent = translatedParagraph.trim();
+        resultDiv.style.display = 'block';
+        statusDiv.style.display = 'block';
+        statusDiv.style.background = '#d1fae5';
+        statusDiv.style.color = '#065f46';
+        statusDiv.textContent = '✅ Translation completed successfully!';
+
+      } catch (error) {
+        console.error('Translation error:', error);
+        statusDiv.style.display = 'block';
+        statusDiv.style.background = '#fee2e2';
+        statusDiv.style.color = '#991b1b';
+        statusDiv.textContent = '❌ Translation failed. Please check your internet connection and try again.';
+        resultDiv.style.display = 'none';
+      }
+    };
+
+    window.handleSpeakParagraphInput = function() {
+      const text = document.getElementById('para-input')?.value;
+      const lang = document.getElementById('para-from-lang')?.value;
+      
+      if (!text || text.trim() === '') {
+        showInlineMessage('Please enter some text first');
+        return;
+      }
+      
+      speakText(text, languages[lang].code);
+    };
+
+    window.handleSpeakParagraphTranslation = function() {
+      const text = document.getElementById('para-translated-text')?.textContent;
+      const lang = document.getElementById('para-to-lang')?.value;
+      
+      if (!text || text.trim() === '') {
+        showInlineMessage('Please translate the text first');
+        return;
+      }
+      
+      speakText(text, languages[lang].code);
+    };
+
+    window.handleSaveParagraphTranslation = async function() {
+      const sourceText = document.getElementById('para-input')?.value;
+      const translatedText = document.getElementById('para-translated-text')?.textContent;
+      const fromLang = document.getElementById('para-from-lang')?.value;
+      const toLang = document.getElementById('para-to-lang')?.value;
+
+      if (!sourceText || !translatedText || translatedText.trim() === '') {
+        showInlineMessage('Please translate the paragraph first before saving.');
+        return;
+      }
+
+      const button = event.target;
+      const originalText = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '⏳ Saving...';
+
+      await saveToHistory('paragraph_translation', sourceText, translatedText, fromLang, toLang);
+      
+      button.innerHTML = originalText;
+      button.disabled = false;
+      
+      showInlineMessage('✅ Paragraph translation saved to history!');
+    };
+
+    function render() {
+      const app = document.getElementById('app');
+      let html = '';
+
+      switch(currentSection) {
+        case 'text-to-speech':
+          html = renderTextToSpeech();
+          break;
+        case 'image-to-speech':
+          html = renderImageToSpeech();
+          break;
+        case 'voice-typing':
+          html = renderVoiceTyping();
+          break;
+        case 'translator':
+          html = renderTranslator();
+          setTimeout(renderPracticeList, 0);
+          break;
+        case 'dictionary':
+          html = renderDictionary();
+          setTimeout(renderDictionaryList, 0);
+          break;
+        case 'paragraph-translator':
+          html = renderParagraphTranslator();
+          break;
+        case 'history':
+          html = renderHistory();
+          setTimeout(renderHistoryList, 0);
+          break;
+        default:
+          html = renderHome();
+      }
+
+      app.innerHTML = html;
+    }
+
+    async function onConfigChange(config) {
+      render();
+    }
+
+    const element = {
+      defaultConfig,
+      onConfigChange,
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => config.card_color || defaultConfig.card_color,
+            set: (value) => {
+              config.card_color = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ card_color: value });
+            }
+          },
+          {
+            get: () => config.primary_color || defaultConfig.primary_color,
+            set: (value) => {
+              config.primary_color = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ primary_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.secondary_color || defaultConfig.secondary_color,
+            set: (value) => {
+              config.secondary_color = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ secondary_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => {
+            config.font_family = value;
+            if (window.elementSdk) window.elementSdk.setConfig({ font_family: value });
+          }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (value) => {
+            config.font_size = value;
+            if (window.elementSdk) window.elementSdk.setConfig({ font_size: value });
+          }
+        }
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['app_title', config.app_title || defaultConfig.app_title],
+        ['app_subtitle', config.app_subtitle || defaultConfig.app_subtitle],
+        ['text_to_speech_title', config.text_to_speech_title || defaultConfig.text_to_speech_title],
+        ['image_to_speech_title', config.image_to_speech_title || defaultConfig.image_to_speech_title],
+        ['voice_typing_title', config.voice_typing_title || defaultConfig.voice_typing_title],
+        ['translator_title', config.translator_title || defaultConfig.translator_title],
+        ['dictionary_title', config.dictionary_title || defaultConfig.dictionary_title]
+      ])
+    };
+
+    async function initializeApp() {
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK:', result.error);
+        }
+      }
+
+      if (window.elementSdk) {
+        window.elementSdk.init(element);
+      }
+
+      render();
+    }
+
+    initializeApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b71bf5fd19a3b7f',t:'MTc2NzI2NzY4Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
